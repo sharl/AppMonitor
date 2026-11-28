@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from datetime import datetime as dt
+from pathlib import Path
 import ctypes
 import logging
 import logging.handlers
@@ -10,6 +11,7 @@ import time
 
 from PIL import Image, ImageDraw
 from pystray import Icon, Menu, MenuItem
+from xdg_base_dirs import xdg_data_home, xdg_state_home
 import click
 import darkdetect as dd
 import psutil
@@ -37,11 +39,24 @@ PreferredAppMode = {
 ctypes.windll['uxtheme.dll'][135](PreferredAppMode[dd.theme()])
 
 
+def getLogName(name: str) -> Path:
+    logdir = Path(xdg_state_home() / Path(APP_NAME))
+    os.makedirs(logdir, exist_ok=True)
+    return logdir / Path(f'log_{name}.log')
+
+
+def getFigName(name: str) -> Path:
+    logdir = Path(xdg_data_home() / Path(APP_NAME))
+    os.makedirs(logdir, exist_ok=True)
+    return logdir / Path(f'Fig_{name}.png')
+
+
 class MonitorApp:
-    def __init__(self):
+    def __init__(self, logname, figname):
         self.stop_event = threading.Event()
         self.app = None
-        self.filename = str()
+        self.logname = logname
+        self.figname = figname
         self.span_length = 0            # 全期間
         # 初期状態は表示
         self.graph = True
@@ -94,11 +109,11 @@ class MonitorApp:
 
     def viewer_loop(self):
         while True:
-            if os.path.exists(self.filename):
+            if os.path.exists(self.figname):
                 break
             time.sleep(1)
 
-        self.viewer = ImageViewer(self.filename)
+        self.viewer = ImageViewer(self.figname)
         self.viewer.mainloop()
 
     def toggle_graph(self):
@@ -152,8 +167,7 @@ class MonitorApp:
         time_data = {}
         vram_data = {}
         used_data = {}
-        basename = os.path.splitext(PROCESS_NAME)[0]
-        with open(f'log_{basename}.log') as fd:
+        with open(self.logname) as fd:
             lines = fd.read().splitlines()
             if self.span_length == 0:
                 length = len(lines)
@@ -215,8 +229,7 @@ class MonitorApp:
             plt.grid(True)
             plt.tight_layout()
 
-            self.filename = f'Fig_{basename}.png'
-            plt.savefig(self.filename)
+            plt.savefig(self.figname)
             plt.close()
 
     def stopApp(self, icon, item):
@@ -272,15 +285,18 @@ def run(pid, name, interval):
                     break
 
         # logger settings
+        basename = PROCESS_NAME.removesuffix('.exe')
+        logname = getLogName(basename)
+        figname = getFigName(basename)
         logging.basicConfig(
             format='%(asctime)s [%(levelname)s] %(message)s',
             handlers=[
-                logging.handlers.RotatingFileHandler(f'log_{PROCESS_NAME.replace(".exe", "")}.log', encoding='utf-8', maxBytes=1000000, backupCount=0),
+                logging.handlers.RotatingFileHandler(logname, encoding='utf-8', maxBytes=1000000, backupCount=0),
                 logging.StreamHandler(),
             ],
             datefmt='%Y/%m/%d %X'
         )
-        app = MonitorApp()
+        app = MonitorApp(logname, figname)
         app.logger = logging.getLogger(PROCESS_NAME)
         app.logger.setLevel(logging.DEBUG)
         app.runApp()

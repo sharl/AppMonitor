@@ -16,3 +16,4 @@ python-dateutil
 six
 tzdata
 watchdog
+xdg-base-dirs

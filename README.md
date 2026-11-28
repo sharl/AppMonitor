@@ -21,6 +21,11 @@ cd AppMonitor
 pythonw AppMonitor.py -n chrome.exe
 ```
 
+## Output Files
+
+- ~\\.local\\state\\AppMonitor\\log_*.log
+- ~\\.local\\share\\AppMonitor\\Fig_*.png
+
 ## Build
 
 ```powershell

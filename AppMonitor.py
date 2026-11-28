@@ -143,6 +143,7 @@ class MonitorApp:
     def set_span(self, _, item):
         self.span_length = int(str(item))
         print(f'set span to {self.span_length} times')
+        self.plot()
 
     def span_checked(self, item):
         return self.span_length == int(str(item))

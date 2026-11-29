@@ -199,8 +199,12 @@ class MonitorApp:
             vys = [vram_data[tim] if tim in vram_data else 0 for tim in xs]
             uys = [used_data[tim] if tim in used_data else 0 for tim in xs]
 
-            if max(vys):
+            uv_diff = max(uys) - max(vys)
+            used_enable = uv_diff > 1000 and max(vys) > 1000
+            if used_enable:
                 ymax = max(max(ys), max(vys), max(uys))
+            elif max(vys):
+                ymax = max(max(ys), max(vys))
             else:
                 ymax = max(ys)
 
@@ -210,17 +214,22 @@ class MonitorApp:
             ax.plot(xs, ys, color='b')
 
             if max(vys):
+                v_ylabel_offset = 0.5
+                if used_enable:
+                    v_ylabel_offset = 0.25
+
                 ax2 = ax.twinx()
                 ax2.set_ylim(0, int(ymax * 1.1))
-                ax2.set_ylabel('VRAM (MB)', color='tab:orange', y=0.25)
+                ax2.set_ylabel('VRAM (MB)', color='tab:orange', y=v_ylabel_offset)
                 ax2.fill_between(xs, vys, 0, alpha=0.05, color='tab:orange')
                 ax2.plot(xs, vys, label='VRAM', color='tab:orange')
 
-                ax3 = ax.twinx()
-                ax3.set_ylim(0, int(ymax * 1.1))
-                ax3.set_ylabel('USED (MB)', color='tab:red', y=0.75)
-                ax3.fill_between(xs, uys, 0, alpha=0.05, color='tab:red')
-                ax3.plot(xs, uys, color='tab:red')
+                if used_enable:
+                    ax3 = ax.twinx()
+                    ax3.set_ylim(0, int(ymax * 1.1))
+                    ax3.set_ylabel('USED (MB)', color='tab:red', y=0.75)
+                    ax3.fill_between(xs, uys, 0, alpha=0.05, color='tab:red')
+                    ax3.plot(xs, uys, color='tab:red')
 
             ax.xaxis.set_major_formatter(mdates.DateFormatter('%m/%d %H:%M'))
             fig.autofmt_xdate()

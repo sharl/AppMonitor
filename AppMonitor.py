@@ -208,7 +208,7 @@ class MonitorApp:
             else:
                 ymax = max(ys)
 
-            fig, ax = plt.subplots(figsize=(10, 5))
+            fig, ax = plt.subplots(figsize=(16 / 2, 9 / 2))
             ax.set_ylim(0, int(ymax) * 1.1)
             ax.set_ylabel('Memory (MB)', color='b')
             ax.plot(xs, ys, color='b')

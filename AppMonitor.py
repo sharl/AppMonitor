@@ -264,8 +264,8 @@ class MonitorApp:
             Menu.SEPARATOR,
             MenuItem('Span', Menu(*span_length_submenu)),
             Menu.SEPARATOR,
-            MenuItem('Show', self.show_graph),
-            MenuItem('Hide', self.hide_graph),
+            # MenuItem('Show', self.show_graph),
+            # MenuItem('Hide', self.hide_graph),
             MenuItem('Exit', self.stopApp)
         )
         self.app.icon = self.create_image()

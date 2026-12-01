@@ -40,13 +40,13 @@ class ImageViewer(tk.Tk):
         self.context_menu = tk.Menu(self, tearoff=0)
         # self.context_menu.add_checkbutton(label='Always on Top', variable=self.topmost_var, command=self.sync_topmost)
         self.context_menu.add_command(label='Fit (F)', command=self.toggle_fit)
-        self.context_menu.add_separator()
-        self.context_menu.add_command(label='Hide', command=self.withdraw)
+        # self.context_menu.add_separator()
+        # self.context_menu.add_command(label='Hide', command=self.withdraw)
         # self.context_menu.add_command(label='終了 (Esc)', command=self.quit_app)
 
         # self.bind('<Escape>', lambda e: self.quit_app())
         self.bind('f', lambda e: self.toggle_fit())
-        self.label.bind('<Button-3>', self.show_context_menu)
+        # self.label.bind('<Button-3>', self.show_context_menu)
         self.label.bind('<Button-1>', self.start_move)
         self.label.bind('<B1-Motion>', self.do_move)
         self.bind('<MouseWheel>', self.handle_zoom)
@@ -72,6 +72,8 @@ class ImageViewer(tk.Tk):
         orig_w, orig_h = self.original_img.size
         sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
 
+        print(f'{sw=} {sh=}')
+
         if self.is_fit_mode:
             ratio = min(sw / orig_w, sh / orig_h)
             nw, nh = int(orig_w * ratio), int(orig_h * ratio)
@@ -79,6 +81,8 @@ class ImageViewer(tk.Tk):
         else:
             nw, nh = int(orig_w * self.zoom_level), int(orig_h * self.zoom_level)
             self.geometry(f'{max(nw, 1)}x{max(nh, 1)}')
+
+        print(f'{nw=} {nh=}')
 
         resized = self.original_img.resize((max(nw, 1), max(nh, 1)), Image.Resampling.LANCZOS)
         self.photo = ImageTk.PhotoImage(resized)

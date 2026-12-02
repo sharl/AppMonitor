@@ -8,7 +8,6 @@ matplotlib
 numpy
 packaging
 pillow
-pip
 psutil
 pyparsing
 pystray

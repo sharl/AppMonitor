@@ -96,7 +96,11 @@ class MonitorApp:
                 self.mem_usage = self.get_total_memory_usage(PROCESS_NAME)
                 self.vram_usage, used = self.get_total_vram_usage(PROCESS_NAME)
                 self.logger.info(f'{PROCESS_NAME} {int(self.mem_usage)} MB {int(self.vram_usage)} MB {int(used)} MB')
-                self.app.title = f'{PROCESS_NAME}\nMEM {self.mem_usage:.1f} MB\nVRAM {self.vram_usage:.1f} MB\nUSED {used:.1f} MB'
+                if self.vram_usage != 0:
+                    title = f'{PROCESS_NAME}\nMEM {self.mem_usage:.1f} MB\nVRAM {self.vram_usage:.1f} MB\nUSED {used:.1f} MB'
+                else:
+                    title = f'{PROCESS_NAME}\nMEM {self.mem_usage:.1f} MB'
+                self.app.title = title
                 self.app.icon = self.create_image()
                 self.plot()
             except Exception as e:
